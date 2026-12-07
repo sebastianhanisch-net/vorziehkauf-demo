@@ -337,6 +337,43 @@ def test_modell_kennt_keinen_nutzen_aus_dem_verbrauch():
     assert "Einen eigenen Nutzen aus dem Verbrauch gibt es im Modell nicht" in README and "Ein eigener Nutzen aus dem" in T.KONVENTIONEN
 
 
+def test_fehlender_verbrauchsnutzen_ist_als_bewusste_vereinfachung_und_grenze_der_aussage_genannt():
+    """Entscheidung des Nutzers 2026-12-07: README, Konventionen, Grenzen und Festwerte sagen, dass mehr Verbrauch im Modell keinen Wert hat."""
+    for text in ("bewusste Vereinfachung und Grenze der Aussage", "Ein Haushalt, der mehr verbraucht, hat davon im Modell keinen Wert", "kein Maß für den Wert der Aktion für den Haushalt"):
+        assert text in README, text
+    for text in ("bewusste Vereinfachung und Grenze der Aussage", "Ein Haushalt, der mehr verbraucht, hat davon im Modell **keinen Wert**"):
+        assert text in T.KONVENTIONEN, text
+    assert "bewusste Vereinfachung und Grenze der Aussage" in T.grenzen_text() and "ein Haushalt, der mehr verbraucht, hat davon im Modell keinen Wert" in T.FESTWERTE
+    assert "ist nicht gemessen" in README.split("Kein Nutzen aus dem Verbrauch (bewusste Vereinfachung und Grenze der Aussage).")[1].split("\n")[0]
+
+
+def test_quellentafel_nennt_titel_fundstelle_und_lesestufe_und_stimmt_mit_der_readme_ueberein():
+    """Jede Quelle der Tafel hat Titel, Zeitschrift und Band/Seiten (oder Arbeitspapier-Nummer) und eine Lesestufe; dieselben Fundstellen stehen in der README. Marke „unter 25 %“ mit Quelle."""
+    erwartet = {  # Fundstelle (wie in der Tafel) -> erwartete Lesestufe (Beginn)
+        "International Journal of Research in Marketing 25(3):201–214": "K",
+        "Marketing Science 23(3):317–334": "K",
+        "Journal of Marketing Research 37(3):383–395": "K",
+        "Journal of Marketing Research 35(3):390–398": "K/S",
+        "Marketing Science 18(4):504–526": "K",
+        "Econometrica 74(6):1637–1673": "V",
+        "Journal of Consumer Research 50(4):663–682": "T",
+        "IFS Working Paper W20/34": "V",
+        "Management Science 43(4):546–558": "K",
+    }
+    tafel = T.literatur_tabelle()
+    assert len(tafel) == len(erwartet)
+    for fundstelle, stufe in erwartet.items():
+        zeile = [z for z in tafel if fundstelle in z["Quelle"]]
+        assert len(zeile) == 1, fundstelle
+        assert "„" in zeile[0]["Quelle"] and zeile[0]["Lesestufe"].startswith(stufe), fundstelle        # Titel in Anführungszeichen, Lesestufe ehrlich
+        assert fundstelle in README, fundstelle
+    van_heerde_2000 = [z for z in tafel if "37(3):383–395" in z["Quelle"]][0]
+    assert "Vorfassung" in van_heerde_2000["Lesestufe"] and "99B36" in van_heerde_2000["Quelle"] and "99B36" in README
+    assert "37(3):383–395" in T.grenzen_text() and "Einordnung, kein Test" in T.grenzen_text()           # Quelle der Marke „unter 25 %“
+    assert "Die Marke ist deshalb eine Einordnung, kein Test" in README and "obere Grenze der zweiten Spanne" in README
+    assert "25(3):201–214" in T.MARKENWECHSEL
+
+
 def test_mehrverbrauch_ist_der_zuwachs_des_verbrauchswunsches_nicht_des_gedeckten_verbrauchs(standard):
     """Der gedeckte Verbrauch steigt um ΔW − ΔF, also um Mehrverbrauch plus weniger Notkäufe."""
     for eps in (1.0, 2.0):

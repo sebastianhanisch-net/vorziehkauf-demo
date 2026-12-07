@@ -38,8 +38,10 @@ KONVENTIONEN = f"""
 * **Verbrauch:** Wunsch je Woche Poisson(λ · (1 + ε · Bestand nach dem Kauf / {C.IREF})), λ = 1 (Großpackung: eigene Verbrauchsrate je Tag). Die {C.IREF} ist der feste Bezug von ε
   (bei {C.IREF} Stück Vorrat liegt die Rate um den Faktor 1 + ε über der Grundrate), **keine Lagergrenze**; sie bleibt auch bei einer anderen Lagergrenze K fest. Gedeckt wird höchstens
   der Bestand; der Rest ist Fehlmenge und kostet {E.zahl(C.FEHLMENGE, 1)} je Stück (Notkauf außerhalb der Filiale).
-* **Kein Nutzen aus dem Verbrauch:** Der „Nutzen“ der Bellman-Gleichung ist der **negative Wert der Kosten** (Kaufpreis, Lagerkosten, Fehlmengenkosten). Ein eigener Nutzen aus dem
-  Verbrauch kommt im Modell nicht vor; ε wirkt auf die Politik nur dadurch, dass der Verbrauchswunsch vom Kaufziel abhängt und damit die erwarteten Lager- und Fehlmengenkosten ändert.
+* **Kein Nutzen aus dem Verbrauch (bewusste Vereinfachung und Grenze der Aussage):** Der „Nutzen“ der Bellman-Gleichung ist der **negative Wert der Kosten** (Kaufpreis, Lagerkosten,
+  Fehlmengenkosten). Ein eigener Nutzen aus dem Verbrauch kommt im Modell nicht vor: Ein Haushalt, der mehr verbraucht, hat davon im Modell **keinen Wert**. ε wirkt auf die Politik nur dadurch,
+  dass der Verbrauchswunsch vom Kaufziel abhängt und damit die erwarteten Lager- und Fehlmengenkosten ändert. Die Ersparnis des Haushalts ist deshalb eine Ersparnis an Ausgaben, kein
+  Maß für den Wert der Aktion für den Haushalt; wie sich Politik und Abbau mit einem Nutzen des Verbrauchs änderten, ist nicht gemessen.
 * **Lagerkosten h** je Stück und Woche auf den **Rest nach dem Verbrauch** (vor dem Verderb), nicht auf den Bestand nach dem Kauf; bei Verderb σ > 0 ist das ein Unterschied.
 * **Gleichstand:** Bei gleichem Nutzen (innerhalb 10⁻⁹) kauft der Haushalt das kleinste Kaufziel.
 * **Großpackung:** Der Bedarf des ersten Tages ist auf mindestens 1 gestutzt (Kauf am ersten Tag mit Bedarf). **Tag 1 läuft ohne Verbrauchsanstieg**, an den Tagen 2 bis H gilt
@@ -79,7 +81,8 @@ def grenzen_text() -> str:
     zu = F.zufall_auswertung()
     lz = F.lager_zaehlung()
     return f"""
-**Was das Modell nicht hat.** Mehrere Artikel und Marken; neue Käufer und Markenwechsel; Preiserwartung und Aktionszyklus (Aktionen sind je Woche unabhängig, kein Warten auf die
+**Was das Modell nicht hat.** Einen Nutzen aus dem Verbrauch (**bewusste Vereinfachung und Grenze der Aussage:** Ein Haushalt, der mehr verbraucht, hat davon im Modell keinen Wert; „Nutzen“ ist
+nur der negative Wert von Kaufpreis, Lager- und Fehlmengenkosten); mehrere Artikel und Marken; neue Käufer und Markenwechsel; Preiserwartung und Aktionszyklus (Aktionen sind je Woche unabhängig, kein Warten auf die
 nächste Aktion); gleiche Preise für alle Haushalte; gleiche Verbrauchsrate (λ = 1) für alle Typen; vier feste Typen mit gleichen Anteilen (außer in den Auswahlen der Ansicht);
 Wettbewerb und Kannibalisierung; Hamsterkäufe (erwartete Knappheit, Zuteilung); echte Handelsdaten; Kosten der Aktion für die Filiale außer dem Einstandspreis; Sicherheitsbestand
 der Filiale. Die Funktionsform des Verbrauchs (linear in Bestand/{C.IREF}) und der Wert von ε sind **freie Annahmen, nicht kalibriert**; eine Aussage „typisch“ gibt es nicht.
@@ -92,6 +95,8 @@ der Filiale. Die Funktionsform des Verbrauchs (linear in Bestand/{C.IREF}) und d
 * **Unter 25 % Abbau** fällt der Abbau in den vier Zellen der Schwellensuche (Verbrauchsrate 1, σ bis 0,1) erst bei ε = {E.kurz(sch[0])} bis {E.kurz(sch[1])} (Schritt 0,25); der
   Mehrabsatz ist dort auf 40 bis 69 % des Werts bei ε = 0 geschrumpft. Das gilt **nur für Verbrauchsrate 1 und σ ≤ 0,1**: ε wirkt als Verhältnis zum Verbrauch, bei höherer Verbrauchsrate oder mehr Verderb liegt die Schwelle
   niedriger. Im Zufallsraster ({zu['anzahl']} Parametersätze, ε bis 1,5) liegen {zu['anzahl_unter25']} von {zu['gueltig']} Parametersätzen mit Mehrabsatz unter 25 %.
+  Die Marke „unter 25 %“ ist die obere Grenze der Spanne 4 bis 25 % bei van Heerde, Leeflang, Wittink (2000, JMR 37(3):383–395; gelesen nur der Abstract der Vorfassung von 1999); sie ist eine
+  **Einordnung, kein Test**, und ob die Quelle ihr Loch über denselben Zeitraum und in Prozent derselben Bezugsgröße misst, ist nicht geprüft.
 * **Lagergrenze:** Die Grenze {C.LAGER_STANDARD} bindet beim Typ mit den niedrigsten Lagerkosten in {lz['vergleiche16'] - lz['unveraendert16']} von {lz['vergleiche16']} Vergleichen
   (σ, q, δ, ε in kleinen Werten); im breiteren Zufallsraster ({lz['breit']} Parametersätze, andere Verbrauchsraten und Rabatte) in {lz['binden_breit']} von {lz['breit']}. Der Mehrabsatz
   des Typs mit den niedrigsten Lagerkosten ist deshalb **nicht allgemein** unabhängig von der gewählten Grenze.
@@ -108,7 +113,7 @@ die Verbrauchsform nach Ailawadi und Neslin; die Anteile der Typen als Zufallsra
 MARKENWECHSEL = """
 **Warum es keinen Regler „Markenwechsel“ gibt.** Stammt nur ein Teil s des beobachteten Mehrabsatzes von bestehenden Haushalten mit Vorrat, der Rest von Käufern, die sonst nicht
 oder woanders gekauft hätten (Markenwechsel, neue Käufer, Ausweitung), und gilt für den ersten Teil der Abbau a des Haushaltsmodells, dann ist der Abbau am **gesamten** Mehrabsatz
-das Produkt s · a. Das ist eine Rechenregel, keine Messung; ein Regler für s wäre ein erfundener Wert. In der Literatur (Abstract-Stand, Lesestufe K) zerlegen Leeflang u. a. (2008)
+das Produkt s · a. Das ist eine Rechenregel, keine Messung; ein Regler für s wäre ein erfundener Wert. In der Literatur (Abstract-Stand, Lesestufe K) zerlegen Leeflang u. a. (2008, IJRM 25(3):201–214)
 den Aktionsmehrabsatz in Vorratskäufe (6 %), Wechsel zwischen Artikeln (netto 22 %) und Ausweitung der Warengruppe (72 %); Händler, Land, Zeitraum und Warengruppen sind nicht
 gelesen, und „Ausweitung“ schließt Käufer aus anderen Läden ein, ist also nicht reiner Mehrverbrauch. Die Demo übernimmt keine dieser Zahlen.
 """
@@ -123,32 +128,43 @@ Verderbs oder Ablaufs der Haltbarkeit gesenkt wird und die Senkung in geeigneter
 
 
 LITERATUR = [
-    ("Leeflang, Parreño Selva, van Dijk, Wittink 2008 (IJRM 25(3))", "K (Abstract)",
-     "Zerlegung des Aktionsmehrabsatzes: Vorratskäufe 6 %, Wechsel zwischen Artikeln netto 22 %, Ausweitung der Warengruppe 72 % (Anteile am Mehrabsatz).",
-     "Händler, Land, Zeitraum, Warengruppen nicht gelesen; „Ausweitung“ schließt Käufer aus anderen Läden ein."),
-    ("van Heerde, Leeflang, Wittink 2004 (Marketing Science 23(3))", "K (Abstract)",
-     "Vier Scanner-Datensätze; Markenwechsel, Zeitverschiebung und Ausweitung je etwa ein Drittel.",
-     "Warengruppen, Land, Jahre nicht genannt; Mittel über vier Datensätze, stark rabattabhängig."),
-    ("van Heerde, Leeflang, Wittink 2000 (JMR 37(3)), nur Abstract der Vorfassung 1999", "K (Abstract)",
-     "Das Loch nach der Aktion ist in Ladendaten oft nicht zu finden; mit einem eigens geschätzten Modell 4 bis 25 % des unmittelbaren Effekts (Thunfisch, Toilettenpapier).",
-     "Ob die Verlagsfassung dieselben Zahlen nennt, nicht geprüft; Land, Händler, Jahre fehlen."),
-    ("Ailawadi, Neslin 1998 (JMR 35(3))", "K/S",
-     "Der Verbrauch steigt mit dem Haushaltsbestand; bei Joghurt viel stärker als bei Ketchup (Panel-Daten).",
-     "Keine Größe wird übernommen; die Form in der Demo (linear in Bestand) ist eine eigene Annahme."),
-    ("Bell, Chiang, Padmanabhan 1999 (Marketing Science 18(4))", "K (Abstract)",
-     "173 Marken, 13 Warengruppen; Anteile an der Preiselastizität: 75 % Markenwechsel, 25 % Primärnachfrage.",
-     "Das sind Elastizitäten, keine Verkaufseinheiten; nicht neben Anteile am Mehrabsatz stellen."),
-    ("Hendel, Nevo (NBER W11307, Fassung 2005)", "V (Volltext)",
-     "Dynamisches Modell mit Vorratsverhalten; eine statische Schätzung überschätzt die Eigenpreiselastizität um etwa 30 % (Waschmittel, Mittelwest-Stadt, 1991 bis 1993).",
-     "Der Verbrauch ist dort fest; die Zeitschriftenfassung ist nicht gelesen."),
-    ("van Lin u. a. 2023 (JCR 50(4))", "T (Teile)",
-     "Niederlande, ein Händler, neun Wochen 2019, 1.646 Haushalte, acht frische Waren, Selbstauskunft: Einzelrabatt ohne Unterschied im Abfall, Mehrstück-Angebote mit weniger Abfall, wenn mehr als üblich gekauft wurde.",
-     "Misst Wegwerfen, nicht Kaufmenge; kein Beleg für mehr Abfall durch Aktionen."),
-    ("O'Connell, de Paula, Smith (IFS W20/34, Oktober 2020)", "V (Volltext)",
-     "Großbritannien, Kantar-Panel, 17.093 Haushalte, Käufe zu Beginn der Pandemie: der Anstieg kam überwiegend von mehr Haushalten, die kaufen (etwa 70 % über die extensive Marge); "
-     "Fahrten stiegen nur um etwa 5 %. Stückgrenzen werden dort als Obergrenze ihrer Wirkung gerechnet, ohne Anpassung der Haushalte.",
-     "Nicht „mehr Besuche“; die Zeitschriftenfassung ist nicht gelesen; andere Quellen lesen dieselben Daten anders."),
-    ("Lee, Padmanabhan, Whang 1997 (Management Science 43(4))", "K (Abstract)",
+    ("Leeflang, Parreño Selva, van Dijk, Wittink 2008: „Decomposing the Sales Promotion Bump: Accounting for Cross-Category Effects“, International Journal of Research in Marketing 25(3):201–214, "
+     "doi 10.1016/j.ijresmar.2008.03.003", "K (Abstract, zwei Abstract-Seiten)",
+     "Zerlegung des Aktionsmehrabsatzes (Tagesdaten je Artikel): Vorratskäufe 6 %, Wechsel zwischen Artikeln netto 22 %, Ausweitung der Warengruppe 72 % (Anteile am Mehrabsatz). "
+     "„Netto“ ist die Lesart der Quellenprüfung (Wirkung auf andere Artikel, substitutive minus komplementäre); der Abstract nennt 22 % für den Wechsel zwischen Artikeln.",
+     "Händler, Land, Zeitraum, Warengruppen nicht gelesen; Volltext nicht gelesen; „Ausweitung“ schließt Käufer aus anderen Läden ein."),
+    ("van Heerde, Leeflang, Wittink 2004: „Decomposing the Sales Promotion Bump with Store Data“, Marketing Science 23(3):317–334, doi 10.1287/mksc.1040.0061", "K (Abstract)",
+     "Vier Scanner-Datensätze; Wirkung auf andere Marken, auf andere Zeiträume (Vorziehen und Nachholen) und Ausweitung der Warengruppe je etwa ein Drittel (Mittel über die Datensätze).",
+     "Warengruppen, Land, Jahre nicht genannt; Volltext nicht gelesen; stark rabattabhängig."),
+    ("van Heerde, Leeflang, Wittink 2000: „The Estimation of Pre- and Postpromotion Dips with Store-Level Scanner Data“, Journal of Marketing Research 37(3):383–395 (August 2000); "
+     "gelesen nur die Vorfassung, Research Report 99B36, Universität Groningen (SOM), 1999", "K (Abstract der Vorfassung)",
+     "Das Loch nach der Aktion ist in Ladendaten oft nicht zu finden; mit einem eigens geschätzten Modell 4 bis 25 % des unmittelbaren Effekts (Thunfisch, Toilettenpapier), nach Aussage der Autoren "
+     "vereinbar mit Haushaltsstudien.",
+     "Ob die Verlagsfassung dieselben Zahlen nennt, nicht geprüft (Verlagsseiten gesperrt); welche Zahl zu welcher Warengruppe und Rabattart gehört, steht im Abstract nicht; Land, Händler, Jahre fehlen."),
+    ("Ailawadi, Neslin 1998: „The Effect of Promotion on Consumption: Buying More and Consuming It Faster“, Journal of Marketing Research 35(3):390–398, doi 10.1177/002224379803500309", "K/S",
+     "Scanner-Panel-Daten zu Joghurt und Ketchup: Der Verbrauch steigt mit dem Haushaltsbestand, bei Joghurt viel stärker als bei Ketchup. Dieselbe Richtung nennt zweitquellig Bell, Iyer, "
+     "Padmanabhan 2002 (JMR 39(3):292–303).",
+     "Abstract nur aus Suchzusammenfassungen, Volltext nicht gelesen. Keine Größe wird übernommen: zwei Zahlenpaare aus zweiter Hand widersprechen sich und sind nicht belegt; "
+     "die Form in der Demo (linear in Bestand) ist eine eigene Annahme."),
+    ("Bell, Chiang, Padmanabhan 1999: „The Decomposition of Promotional Response: An Empirical Generalization“, Marketing Science 18(4):504–526", "K (Abstract)",
+     "173 Marken, 13 Warengruppen; Anteile an der Preiselastizität: 75 % Markenwechsel, 25 % Primärnachfrage; nicht jeder Zuwachs der Primärnachfrage ist ein Vorzieheffekt, in einigen Fällen steigt der Konsum.",
+     "Das sind Elastizitäten, keine Verkaufseinheiten; nicht neben Anteile am Mehrabsatz stellen. Welche Waren Vorrat und flexiblen Verbrauch zeigen, steht nicht im gelesenen Abstract."),
+    ("Hendel, Nevo: „Measuring the Implications of Sales and Consumer Inventory Behavior“, Econometrica 74(6):1637–1673 (2006); gelesen: NBER Working Paper 11307 (April 2005)",
+     "V (Volltext des Arbeitspapiers 2005)",
+     "Dynamisches Modell mit Vorratsverhalten; eine statische Schätzung überschätzt die Eigenpreiselastizität um etwa 30 % (Waschmittel, Stadt im Mittelwesten der USA, Juni 1991 bis Juni 1993).",
+     "Der Verbrauch ist dort fest; die Zeitschriftenfassung ist nicht gelesen; „etwa 30 %“ ist die Kopfzahl der Autoren, die Verhältnisse der Tabellen schwanken je nach Zelle."),
+    ("van Lin, Aydinli, Bertini, van Herpen, von Schuckmann 2023: „Does Cash Really Mean Trash? An Empirical Investigation into the Effect of Retail Promotions on Household Food Waste“, "
+     "Journal of Consumer Research 50(4):663–682, doi 10.1093/jcr/ucad018", "T (Teile)",
+     "Niederlande, ein Händler, neun Wochen 2019, 1.646 Haushalte, acht frische Waren, Selbstauskunft: Einzelrabatt ohne Unterschied im Abfall, Mehrstück-Angebote mit weniger Abfall, "
+     "vor allem bei Überkauf (nach Gramm signifikant, nach Packungen knapp nicht).",
+     "Gelesen bis zu den Experimenten (General Discussion und Anhang nicht). Misst Wegwerfen, nicht Kaufmenge; kein Beleg für mehr Abfall durch Aktionen."),
+    ("O'Connell, de Paula, Smith: „Preparing for a Pandemic: Spending Dynamics and Panic Buying during the COVID-19 First Wave“, IFS Working Paper W20/34 (Oktober 2020); "
+     "Zeitschriftenfassung Fiscal Studies 42(2):249–264 (2021), doi 10.1111/1475-5890.12271", "V (IFS-Arbeitspapier); Zeitschriftenfassung K (Abstract)",
+     "Großbritannien, Kantar-Panel, 17.093 Haushalte, Käufe zu Beginn der Pandemie (S. 11 bis 13): Der Anstieg kam überwiegend aus mehr Haushalten, die kaufen, und häufigerem Kauf, nicht aus "
+     "größeren Mengen je Kauf (etwa 70 % über die extensive Marge); Fahrten stiegen nur um etwa 5 % (aus einer Abbildung geschätzt, S. 30). Stückgrenzen werden dort als Obergrenze ihrer Wirkung "
+     "gerechnet, ohne Anpassung der Haushalte (S. 3 und 16).",
+     "Nicht „mehr Besuche“; die Zeitschriftenfassung ist nur im Abstract gelesen; andere Quellen lesen dieselben Daten anders."),
+    ("Lee, Padmanabhan, Whang 1997: „Information Distortion in a Supply Chain: The Bullwhip Effect“, Management Science 43(4):546–558, doi 10.1287/mnsc.43.4.546", "K (Abstract)",
      "Vier Ursachen des Peitscheneffekts, darunter Preisschwankungen.", "Keine Zahl; die Passage zu Aktionen ist nicht gelesen."),
 ]
 
@@ -159,7 +175,8 @@ def literatur_tabelle() -> list[dict]:
 
 GRENZEN_LITERATUR = """
 **Lesestufen:** V Volltext, T Teile, K Abstract, S Suchtreffer. **Alle Literaturzahlen stehen auf Abstract-Stand**, soweit die Tafel nichts anderes sagt; die Demo nutzt sie nicht zur
-Kalibrierung. Händler, Land und Zähleinheit der Quellen unterscheiden sich von denen des Modells. Peitscheneffekt durch Preisschwankungen ist nach Lee u. a. (Abstract) eine von vier
+Kalibrierung. Titel und Fundstelle stehen in der Tafel; Band und Seiten der Zeitschriftenfassungen stammen aus den Katalog- und Abstract-Seiten und sind nicht am Heft geprüft. Gelesen ist
+nur, was die Lesestufe nennt; bei Hendel und Nevo sowie bei O'Connell u. a. ist es das Arbeitspapier, nicht die Zeitschriftenfassung. Händler, Land und Zähleinheit der Quellen unterscheiden sich von denen des Modells. Peitscheneffekt durch Preisschwankungen ist nach Lee u. a. (Abstract) eine von vier
 Ursachen; hier wird nur **eine Stufe** gemessen, nicht eine Kette. Vorziehen, Nachfrageloch und Vorratsverhalten sind Standardthemen des Handelsmarketings: Neuheit gegenüber der
 Literatur wird nicht behauptet. Naor und Whitt (Stückgrenze, Warteschlangen) sind in keiner Aussage der Demo als Quelle benutzt.
 """
@@ -188,8 +205,8 @@ SYMBOLE = [
                f"Spalten: Konstante und a_t bis a_(t−{C.KAL_FOLGEWOCHEN}))"),
 ]
 FESTWERTE = (f"**Festwerte des Modells:** Lagergrenze K = {C.LAGER_STANDARD} (einstellbar {', '.join(str(x) for x in C.LAGER_WERTE)}), Grundrate λ = 1, Fehlmengenkosten f = {E.zahl(C.FEHLMENGE, 1)}, "
-             f"Abzinsung β = {E.zahl(C.BETA)}. Die {C.IREF} im Verbrauchsterm ist der feste Bezug von ε und bleibt bei jeder Lagergrenze {C.IREF}. Ein Nutzen aus dem Verbrauch kommt nicht vor: "
-             "„Nutzen“ in der Bellman-Gleichung ist der negative Wert von Kaufpreis, Lagerkosten und Fehlmengenkosten.")
+             f"Abzinsung β = {E.zahl(C.BETA)}. Die {C.IREF} im Verbrauchsterm ist der feste Bezug von ε und bleibt bei jeder Lagergrenze {C.IREF}. Ein Nutzen aus dem Verbrauch kommt nicht vor (bewusste Vereinfachung, Grenze der Aussage): "
+             "„Nutzen“ in der Bellman-Gleichung ist der negative Wert von Kaufpreis, Lagerkosten und Fehlmengenkosten; ein Haushalt, der mehr verbraucht, hat davon im Modell keinen Wert.")
 BILANZ_HINWEIS = ("Die Bilanz gilt in jeder Zelle exakt (Rundungsfehler unter 10⁻¹²); „weniger Notkäufe“ (−ΔF) ist Absatz, der sonst außerhalb der Filiale stattfände. "
                   "Mehrverbrauch (ΔW) ist der Zuwachs des Verbrauchswunsches, nicht des gedeckten Verbrauchs; dieser steigt um ΔW − ΔF. "
                   "Die Beste-Politik-Gleichung ist die Bellman-Gleichung des Modells; gelöst wird sie mit Wertiteration bis 10⁻¹³.")
@@ -197,7 +214,7 @@ BILANZ_HINWEIS = ("Die Bilanz gilt in jeder Zelle exakt (Rundungsfehler unter 10
 
 # --- Texte je Ansicht ---------------------------------------------------------------------------------------------------------------------------
 STUECK_LITERATUR = """
-**Was die Literatur dazu sagt (Lesestufe V, eine Quelle):** O'Connell, de Paula, Smith (IFS W20/34): Der Anstieg der Käufe kam dort überwiegend von **mehr Haushalten, die kaufen**,
+**Was die Literatur dazu sagt (Lesestufe V, eine Quelle):** O'Connell, de Paula, Smith (IFS Working Paper W20/34, Oktober 2020, „Preparing for a Pandemic“; Zeitschriftenfassung Fiscal Studies 42(2):249–264, nur Abstract gelesen): Der Anstieg der Käufe kam dort überwiegend von **mehr Haushalten, die kaufen**,
 nicht von mehr Besuchen; Stückgrenzen werden als **Obergrenze ihrer Wirkung ohne Anpassung der Haushalte** gerechnet. Das ist eine Zeit der Knappheit in einem Land; das Modell hier hat
 keine erwartete Knappheit und sagt nichts über Hamsterkäufe. Die Aussage „die Stückgrenze hilft (nicht) gegen Hamsterkäufe“ ist **nicht gemessen**.
 """
