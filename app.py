@@ -204,10 +204,6 @@ def ansicht_aktion():
                    "Loch in 52 Wochen (Stück)": E.zahl(x["minderkauf52"])} for e, x in reihe], width="stretch", hide_index=True)
     a0 = next(x for e, x in reihe if e == 0.0)
     kasten(E.verdict_regler(a, a0, zufall))
-    st.caption("Zum Vergleich, Feld (Abstract-Stand, andere Zähleinheit, Händler und Land unbekannt, keine Kalibrierung): Leeflang u. a. (2008) nennen 6 % Vorratskäufe am Mehrabsatz; "
-               "van Heerde u. a. (Abstract der Vorfassung 1999) ein Loch von 4 bis 25 % des unmittelbaren Effekts. Die Demo erreicht solche Werte im Haushaltsmodell allein nur bei "
-               "hohem ε (ab etwa 2,5 bei Verbrauchsrate 1) oder hohem Verderb; der Mehrabsatz ist dann kleiner als bei ε = 0, aber nicht klein. Ob der Rest der Lücke bei Markenwechsel "
-               "oder neuen Käufern liegt, ist nicht gemessen.")
     st.markdown("**Bilanz nach Horizont** (Prozent von U; der Restbestand ist nach 26 Wochen praktisch null und bei 4 und 8 Wochen noch ein lebender Posten)")
     if a["U"] >= E.MIN_U:
         st.dataframe([{"Wochen": w, "Verschiebung": E.prozent(M.zerlegung(a["mittel"], w)["verschiebung"]), "Mehrverbrauch": E.prozent(M.zerlegung(a["mittel"], w)["mehrverbrauch"]),
@@ -405,7 +401,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $\sigma$, $\beta$ | Verderb je Stück und Woche, Abzinsung je Woche |
 | $T(I_a, I')$ | Wahrscheinlichkeit, mit Bestand $I_a$ nach dem Kauf mit Bestand $I'$ in die nächste Woche zu gehen |
 | $U$ | Mehrabsatz der Aktionswoche: Kauf mit minus Kauf ohne Aktion (Woche 0) |
-| $V_w$, $\Delta W_w$, $\Delta F_w$, $\Delta S_w$, $\Delta R_w$ | Minderkauf, Verbrauchswunsch, Fehlmenge, Verderb, Restbestand (Aktion minus regulär), über die Wochen 1 bis $w$ bzw. 0 bis $w$ |
+| $V_w$, $\Delta W_w$, $\Delta F_w$, $\Delta S_w$, $\Delta R_w$ | Minderkauf (regulär minus Aktion), Verbrauchswunsch, Fehlmenge, Verderb, Restbestand (jeweils Aktion minus regulär), über die Wochen 1 bis $w$ bzw. 0 bis $w$ |
 | $m$, $q$, $H$, $r^*$ | Größe der Großpackung, in der Großpackungsformel auch die Größe der Normalpackung (sonst ist $q$ die Wahrscheinlichkeit einer Aktionswoche), Haltbarkeit in Tagen, Mindestrabatt der Großpackung |
 
 [Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/vorziehkauf-erklaert.html#fachleute)

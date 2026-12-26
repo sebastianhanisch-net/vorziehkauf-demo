@@ -231,7 +231,7 @@ def test_zahl_bei_eps_halb_liegt_der_mehrabsatz_mit_grenze_manchmal_ueber_dem_oh
 
 
 # --- Korrigierte Aussagen nach der unabhängigen Aussagenprüfung (Zählung und Messung, nicht nur Wortlaut) ---------------------------------------------------
-def test_feldwerte_nur_bei_hohem_eps_oder_hohem_verderb_und_mehrabsatz_nicht_klein():
+def test_abbau_unter_25_nur_bei_hohem_eps_oder_hohem_verderb_und_mehrabsatz_nicht_klein():
     """Unter 25 % Abbau: in den vier Schwellenzellen erst bei ε ab 2,5, im Zufallsraster nur mit hohem Verderb; der Mehrabsatz ist absolut nicht klein."""
     u = []
     for z in F.abbau_tabelle()["schwelle"]:
@@ -347,31 +347,22 @@ def test_fehlender_verbrauchsnutzen_ist_als_bewusste_vereinfachung_und_grenze_de
     assert "ist nicht gemessen" in README.split("Kein Nutzen aus dem Verbrauch (bewusste Vereinfachung und Grenze der Aussage).")[1].split("\n")[0]
 
 
-def test_quellentafel_nennt_titel_fundstelle_und_lesestufe_und_stimmt_mit_der_readme_ueberein():
-    """Jede Quelle der Tafel hat Titel, Zeitschrift und Band/Seiten (oder Arbeitspapier-Nummer) und eine Lesestufe; dieselben Fundstellen stehen in der README. Marke „unter 25 %“ mit Quelle."""
-    erwartet = {  # Fundstelle (wie in der Tafel) -> erwartete Lesestufe (Beginn)
-        "International Journal of Research in Marketing 25(3):201–214": "K",
-        "Marketing Science 23(3):317–334": "K",
-        "Journal of Marketing Research 37(3):383–395": "K",
-        "Journal of Marketing Research 35(3):390–398": "K/S",
-        "Marketing Science 18(4):504–526": "K",
-        "Econometrica 74(6):1637–1673": "V",
-        "Journal of Consumer Research 50(4):663–682": "T",
-        "IFS Working Paper W20/34": "V",
-        "Management Science 43(4):546–558": "K",
+def test_quellentafel_nennt_titel_fundstelle_und_gelesene_fassung_und_stimmt_mit_der_readme_ueberein():
+    """Jede Quelle der Tafel hat Titel, Fundstelle und die gelesene Fassung; dieselben Fundstellen stehen in der README. Die Marke „unter 25 %“ ist ohne Literaturwert."""
+    erwartet = {  # Fundstelle (wie in der Tafel) -> erwartete gelesene Fassung (Beginn)
+        "Marketing Science 18(4):504–526": "Autorenfassung",
+        "Econometrica 74(6):1637–1673": "Autorenfassung März 2005",
+        "IFS Working Paper W20/34": "Arbeitspapier",
+        "MIT Sloan Management Review, Frühjahr 1997": "Artikel",
     }
     tafel = T.literatur_tabelle()
     assert len(tafel) == len(erwartet)
-    for fundstelle, stufe in erwartet.items():
+    for fundstelle, fassung in erwartet.items():
         zeile = [z for z in tafel if fundstelle in z["Quelle"]]
         assert len(zeile) == 1, fundstelle
-        assert "„" in zeile[0]["Quelle"] and zeile[0]["Lesestufe"].startswith(stufe), fundstelle        # Titel in Anführungszeichen, Lesestufe ehrlich
+        assert "„" in zeile[0]["Quelle"] and zeile[0]["Gelesene Fassung"].startswith(fassung), fundstelle
         assert fundstelle in README, fundstelle
-    van_heerde_2000 = [z for z in tafel if "37(3):383–395" in z["Quelle"]][0]
-    assert "Vorfassung" in van_heerde_2000["Lesestufe"] and "99B36" in van_heerde_2000["Quelle"] and "99B36" in README
-    assert "37(3):383–395" in T.grenzen_text() and "Einordnung, kein Test" in T.grenzen_text()           # Quelle der Marke „unter 25 %“
-    assert "Die Marke ist deshalb eine Einordnung, kein Test" in README and "obere Grenze der zweiten Spanne" in README
-    assert "25(3):201–214" in T.MARKENWECHSEL
+    assert "Einordnung gewählt" in T.grenzen_text() and "ohne Literaturwert" in README
 
 
 def test_mehrverbrauch_ist_der_zuwachs_des_verbrauchswunsches_nicht_des_gedeckten_verbrauchs(standard):

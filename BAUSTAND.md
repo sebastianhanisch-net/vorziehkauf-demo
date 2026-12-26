@@ -68,7 +68,7 @@ Haushaltsrechnung exakt: Plan und Neumessung stimmen überein. Wo Zufall im Spie
 
 ## Unsicher oder offen
 
-* **Quellen** nur auf Abstract-Stand (Lesestufen in App und README); Verlagsfassung van Heerde 2000, Leeflang 2008, Ailawadi/Neslin 1998 nicht am Original gelesen. Der PAngV-Absatz braucht vor einer Veröffentlichung den Gesetzeswortlaut (Absatznummern).
+* **Quellen** (erledigt am 2026-12-26, siehe „Quellen nachgelesen“ weiter unten).
 * **Browser-Check** (Presets, Permalink, jeder Reiter, KaTeX-Blöcke, Plotly) und **Linux-Check** (Docker) stehen aus; auch die Laufzeit der App im Browser ist nicht gemessen (AppTest-Worst-Case-Test grün).
 * **Erklärseite**, `claim_review.py` mit frischem Prüfer und Website-Einbindung stehen aus (Standardablauf `WEBSITE-PLAYBOOK` §2a).
 * Aussagen, die ich selbst nicht unabhängig geprüft habe: die Texte in `vzk_texts.py`/`vzk_evaluation.py` (Vorgänger) habe ich gelesen und gegen die Neumessung abgeglichen, ein frischer Aussagenprüfer ist nicht gelaufen.
@@ -109,6 +109,10 @@ Nur Texte, Tests und die Spezifikation der Erklärseite; keine Modellrechnung, k
 * **van Lin u. a.:** „weniger Abfall, wenn mehr als üblich gekauft wurde“ ersetzt durch „weniger Abfall, vor allem bei Überkauf (nach Gramm signifikant, nach Packungen knapp nicht)“ (`QUELLEN_GEHOBEN_C.md` §3).
 * **Teststand:** zwei neue Tests in `tests/test_claims.py`; README-Testzahl 266 → 268 (`readme_test_counts check`).
 * **Offen (kein Beleg in den Quellendateien):** Verlagsabstract und Verlagsfassung van Heerde u. a. 2000 (4 bis 25 % in der Verlagsfassung ungeprüft); Volltexte Ailawadi/Neslin 1998 und Leeflang u. a. 2008; Zeitschriftenfassungen Hendel/Nevo und O'Connell u. a.; ob die Marke „unter 25 %“ dieselbe Messgröße wie die Quelle ist (Zeitraum, Bezugsgröße).
+
+## Quellen nachgelesen (2026-12-26)
+
+App und README zitieren nur noch gelesene Fassungen: Bell u. a. 1999 (Autorenfassung), Hendel/Nevo (Autorenfassung März 2005), O'Connell u. a. (IFS W20/34), Lee u. a. (Sloan Management Review 1997) und den Wortlaut von § 11 PAngV. Gestrichen sind die nur im Abstract oder in Teilen gelesenen Arbeiten (Leeflang 2008, van Heerde 2000 und 2004, Ailawadi/Neslin, van Lin) und damit die „Feldwerte“; die Marke „unter 25 %“ ist eine gewählte Marke ohne Literaturwert. Berichtigt: Bei Hendel/Nevo ist der Verbrauch nicht fest, die Haushalte wählen ihn.
 
 ## Befehle zum Nachrechnen
 
